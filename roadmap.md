@@ -3,9 +3,9 @@
 Este repositorio gestiona toda la nube (AWS), despliegues y pipelines de Universal Clipboard utilizando una arquitectura JSON-Driven con Terraform.
 
 ## 🏗 Fase 1: Fundamentos y GitOps (v0.1.0)
-- 1.1 Creacion de la Organizacion en GitHub y migracion de repositorios. [PENDIENTE]
-- 1.2 Setup del Backend de Terraform (S3 + DynamoDB para tfstate). [PENDIENTE]
-- 1.3 Diseno del motor JSON-Driven (`main.tf` + `infra.json`). [PENDIENTE]
+- 1.1 Creacion de la Organizacion en GitHub y migracion de repositorios. [COMPLETADO]
+- 1.2 Setup del Backend de Terraform (S3 + DynamoDB para tfstate). [COMPLETADO]
+- 1.3 Diseno del motor JSON-Driven (`main.tf` + `infra.json`). [COMPLETADO]
 - 1.4 Pipeline base de GitHub Actions para `terraform plan` y `terraform apply`. [PENDIENTE]
 
 ## 📦 Fase 2: Dockerizacion y Registry (v0.1.1)
