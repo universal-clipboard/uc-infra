@@ -79,6 +79,15 @@ resource "aws_instance" "server" {
   
   vpc_security_group_ids = [aws_security_group.server_sg.id]
 
+  user_data = <<-EOF
+              #!/bin/bash
+              dnf update -y
+              dnf install -y docker
+              systemctl start docker
+              systemctl enable docker
+              usermod -a -G docker ec2-user
+              EOF
+
   tags = {
     Name = local.config.compute.server_instance.name
   }
