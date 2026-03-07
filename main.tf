@@ -12,7 +12,6 @@ terraform {
     region         = "us-east-1"
     dynamodb_table = "universal-clipboard-terraform-lock"
     encrypt        = true
-    profile        = "admin"
   }
 }
 
