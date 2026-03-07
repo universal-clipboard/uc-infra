@@ -1,0 +1,14 @@
+{
+  "project_name": "universal-clipboard",
+  "aws_region": "us-east-1",
+  "ecr_repositories": [
+    "uc-server",
+    "uc-desktop-web"
+  ],
+  "compute": {
+    "server_instance": {
+      "name": "uc-prod-server",
+      "type": "t2.micro"
+    }
+  }
+}
