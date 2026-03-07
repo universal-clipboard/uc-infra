@@ -61,9 +61,9 @@ resource "aws_security_group" "server_sg" {
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
-# --- SEGURIDAD (Network) ---
-...
-# --- IAM (Para SSM) ---
+}
+
+# --- IAM (Para SSM y ECR) ---
 resource "aws_iam_role" "ec2_role" {
   name = "${local.config.project_name}-ec2-role"
 
@@ -83,7 +83,13 @@ resource "aws_iam_role" "ec2_role" {
 
 resource "aws_iam_role_policy_attachment" "ssm_policy" {
   role       = aws_iam_role.ec2_role.name
-  policy_arn = "arn:aws:iam:aws:policy/AmazonSSMManagedInstanceCore"
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+# Politica adicional para que la EC2 pueda hacer pull de ECR
+resource "aws_iam_role_policy_attachment" "ecr_policy" {
+  role       = aws_iam_role.ec2_role.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
 resource "aws_iam_instance_profile" "ec2_profile" {
@@ -96,12 +102,11 @@ resource "aws_instance" "server" {
   count         = contains(keys(local.config.compute), "server_instance") ? 1 : 0
   ami           = "ami-0c101f26f147fa7fd" # Amazon Linux 2023
   instance_type = local.config.compute.server_instance.type
-
+  
   vpc_security_group_ids = [aws_security_group.server_sg.id]
   iam_instance_profile   = aws_iam_instance_profile.ec2_profile.name
 
   user_data = <<-EOF
-
               #!/bin/bash
               dnf update -y
               dnf install -y docker
@@ -120,6 +125,14 @@ resource "aws_s3_bucket" "webapp" {
   count  = local.config.web_app.enabled ? 1 : 0
   bucket = local.config.web_app.bucket_name
   force_destroy = true
+}
+
+resource "aws_cloudfront_origin_access_control" "default" {
+  count                             = local.config.web_app.enabled ? 1 : 0
+  name                              = "OAC ${local.config.web_app.bucket_name}"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
 }
 
 resource "aws_cloudfront_distribution" "s3_distribution" {
@@ -160,12 +173,4 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
   viewer_certificate {
     cloudfront_default_certificate = true
   }
-}
-
-resource "aws_cloudfront_origin_access_control" "default" {
-  count                             = local.config.web_app.enabled ? 1 : 0
-  name                              = "OAC ${local.config.web_app.bucket_name}"
-  origin_access_control_origin_type = "s3"
-  signing_behavior                  = "always"
-  signing_protocol                  = "sigv4"
 }
