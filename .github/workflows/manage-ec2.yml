@@ -27,9 +27,9 @@ jobs:
     - name: Get Instance IDs
       id: get-ids
       run: |
-        IDS=$(aws ec2 describe-instances 
-          --filters "Name=tag:Project,Values=universal-clipboard" "Name=instance-state-name,Values=running,stopped" 
-          --query "Reservations[*].Instances[*].InstanceId" 
+        IDS=$(aws ec2 describe-instances \
+          --filters "Name=tag:Project,Values=universal-clipboard" "Name=instance-state-name,Values=running,stopped" \
+          --query "Reservations[*].Instances[*].InstanceId" \
           --output text)
         echo "ids=$IDS" >> $GITHUB_OUTPUT
 
