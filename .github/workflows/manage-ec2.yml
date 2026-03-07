@@ -1,0 +1,46 @@
+name: 'Manage EC2 Power'
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Accion a realizar (start/stop)'
+        required: true
+        default: 'stop'
+        type: choice
+        options:
+        - start
+        - stop
+
+jobs:
+  manage-ec2:
+    name: 'EC2 Control'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Configure AWS Credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ secrets.AWS_DEFAULT_REGION }}
+
+    - name: Get Instance IDs
+      id: get-ids
+      run: |
+        IDS=$(aws ec2 describe-instances 
+          --filters "Name=tag:Project,Values=universal-clipboard" "Name=instance-state-name,Values=running,stopped" 
+          --query "Reservations[*].Instances[*].InstanceId" 
+          --output text)
+        echo "ids=$IDS" >> $GITHUB_OUTPUT
+
+    - name: Stop Instances
+      if: github.event.inputs.action == 'stop' && steps.get-ids.outputs.ids != ''
+      run: |
+        aws ec2 stop-instances --instance-ids ${{ steps.get-ids.outputs.ids }}
+        echo "Instancias detenidas correctamente."
+
+    - name: Start Instances
+      if: github.event.inputs.action == 'start' && steps.get-ids.outputs.ids != ''
+      run: |
+        aws ec2 start-instances --instance-ids ${{ steps.get-ids.outputs.ids }}
+        echo "Instancias iniciadas correctamente."
