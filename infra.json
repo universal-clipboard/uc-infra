@@ -2,13 +2,17 @@
   "project_name": "universal-clipboard",
   "aws_region": "us-east-1",
   "ecr_repositories": [
-    "uc-server",
-    "uc-desktop-web"
+    "uc-server"
   ],
   "compute": {
     "server_instance": {
       "name": "uc-prod-server",
-      "type": "t2.micro"
+      "type": "t2.micro",
+      "port": 8080
     }
+  },
+  "web_app": {
+    "bucket_name": "uc-webapp-static-poc",
+    "enabled": true
   }
 }
